@@ -181,7 +181,7 @@ y 0,50 → 0,52 ± 0,07 en el control.
 | Parte | Rama | Autor |
 |---|---|---|
 | 1. Entorno y baselines | `parte1-entorno` | Miquel |
-| 2. Agente | `parte2-agente` | (completar) |
+| 2. Agente | `parte2-agente` | Miguel |
 | 3. Población | `parte3-poblacion` | Edu |
 | 4. Evaluación, análisis y presentación | `parte4-evaluacion-v2` | Saül |
 
