@@ -148,3 +148,41 @@ El motor sigue sin dependencias: matplotlib solo se usa en `analysis.py`, y si n
 
 Los detalles, las alternativas descartadas y la primera comparativa están en [`MEMORIA_PARTE3.md`](MEMORIA_PARTE3.md).
 
+
+## Parte 4 — Evaluación, análisis y presentación
+
+Se ejecuta sobre la población de la Parte 3 sin modificarla.
+
+```bash
+python evaluar.py                      # configs/evaluacion.json + 5 semillas de control -> resultados/
+python evaluar.py --rondas 100 --semillas 2 --salida resultados_rapido
+```
+
+| Archivo | Qué hace |
+|---|---|
+| `evaluacion.py` | Genérico: intervalos de confianza, ganancia con reparto duplicado, curvas de aprendizaje, matriz de enfrentamientos, ciclos, tasa de faroles, varianza |
+| `puente_kuhn.py` | Conecta `Agent`/`Strategy` con `evaluacion.py`; ganancia exacta entre agentes y explotabilidad por asiento |
+| `control.py` | `PoblacionControl`: igual que `Population` pero con el dinero barajado (sin selección) |
+| `cualitativo.py` | Manos de ejemplo, faroles, trayectoria de la estrategia |
+| `errores.py` | Análisis de errores: estados alejados de Nash, asiento, ciclos, varianza |
+| `evaluar.py` | Punto de entrada; genera `resultados/` |
+| `memoria/ESQUEMA.md`, `poster/GUIA_POSTER.md` | Estructura de la memoria y guía del póster (sin texto redactado) |
+
+Decisiones: la métrica principal es la **explotabilidad exacta** (la de `metrics.exploitability`),
+porque en Kuhn hay una familia de equilibrios y la distancia a uno solo puede engañar. Las
+evaluaciones usan semillas distintas de las de la simulación y el par de manos conserva la carta de
+cada agente. El control sin selección demuestra que la mejora viene de la selección.
+
+Resultado con la config por defecto (5 semillas): explotabilidad 0,50 → 0,22 ± 0,06 con selección
+y 0,50 → 0,52 ± 0,07 en el control.
+
+## Reparto del trabajo
+
+| Parte | Rama | Autor |
+|---|---|---|
+| 1. Entorno y baselines | `parte1-entorno` | Miquel |
+| 2. Agente | `parte2-agente` | (completar) |
+| 3. Población | `parte3-poblacion` | Edu |
+| 4. Evaluación, análisis y presentación | `parte4-evaluacion-v2` | Saül |
+
+Cada rama contiene su parte y las anteriores; `main` no se ha modificado.

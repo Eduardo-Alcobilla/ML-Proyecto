@@ -14,3 +14,4 @@ runs/**
 !runs/*/report.csv
 !runs/*/report.png
 !runs/*/sweep.json
+checkpoints/
