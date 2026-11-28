@@ -190,8 +190,92 @@ class Population:
 
     # ------------------------------------------------------------------ fase 2: revisar
     def review(self):
-        """Aplica las reglas de selección. Devuelve un resumen de lo ocurrido."""
-        return {}
+        """Aplica las reglas de selección y devuelve un resumen de lo ocurrido.
+
+        Orden, sobre los vivos al empezar la revisión (los recién nacidos no se revisan
+        hasta la ronda siguiente, así que cada agente se divide como mucho una vez):
+          1. Muerte: si no `config.survives(money)`, es decir, money <= death_threshold o
+             money < pérdida máxima de una mano (insolvente). Muere con alive=False.
+          2. División: si money >= divide_threshold, `Agent.divide`. El padre desaparece
+             de la población (alive=False, dinero 0) y entran sus dos hijos.
+             La configuración garantiza divide_threshold > death_threshold, así que
+             ningún agente cumple ambas condiciones.
+          3. Tamaño: 'free' aborta de forma controlada si se supera max_population;
+             'capped' elimina el exceso ('poorest' o 'random').
+          4. El dinero que dejan muertos y eliminados se libera según dead_money_policy.
+        """
+        cfg = self.config
+        survivors, newborn = [], []
+        released = self.zero
+        deaths = divisions = culled = 0
+        with self._ids():
+            for a in self.agents:
+                if not cfg.survives(a.money):
+                    released += self._remove(a)
+                    deaths += 1
+                elif a.money >= cfg.divide_threshold:
+                    children = a.divide(self.rngs['mutation'], sigma=cfg.sigma, rate=cfg.rate,
+                                        min_prob=cfg.min_prob, split=cfg.split)
+                    del self.birth_round[a.id]
+                    newborn.extend(children)
+                    divisions += 1
+                else:
+                    survivors.append(a)
+        self.agents = survivors
+        for child in newborn:
+            self._add(child)
+
+        excess = len(self.agents) - cfg.max_population
+        if excess > 0:
+            if cfg.population_policy == 'free':
+                self.end_reason = END_EXPLOSION  # aborto controlado: el estado sigue válido
+            else:
+                for a in self._choose_culled(excess):
+                    released += self._remove(a)
+                    culled += 1
+                gone = {id(a) for a in self.agents if not a.alive}
+                self.agents = [a for a in self.agents if id(a) not in gone]
+
+        self._release(released)
+        return {'deaths': deaths, 'divisions': divisions, 'births': 2 * divisions,
+                'culled': culled, 'released_money': released}
+
+    def _remove(self, a):
+        """Saca a un agente de la población; devuelve el dinero que deja."""
+        money, a.money, a.alive = a.money, self.zero, False
+        self.birth_round.pop(a.id, None)
+        return money
+
+    def _choose_culled(self, k):
+        if self.config.cap_policy == 'random':
+            return self.rngs['selection'].sample(self.agents, k)
+        # 'poorest': los k más pobres; empate -> el de id menor (más antiguo)
+        return sorted(self.agents, key=lambda a: (a.money, a.id))[:k]
+
+    def _release(self, amount):
+        """Destino del dinero de muertos y eliminados.
+
+        'redistribute' (por defecto): a partes iguales entre los vivos; con dinero entero,
+            el resto se reparte de ficha en ficha a vivos elegidos al azar, de modo que el
+            dinero de los vivos no cambia. Si no queda nadie, va al banco.
+        'bank': se acumula en el banco y sale de la economía.
+        """
+        if amount == 0:
+            return
+        if self.config.dead_money_policy == 'bank' or not self.agents:
+            self.bank += amount
+            return
+        n = len(self.agents)
+        if self.config.integer_money:
+            share, rest = divmod(amount, n)
+            for a in self.agents:
+                a.apply_payoff(share)
+            for a in self.rngs['selection'].sample(self.agents, rest):
+                a.apply_payoff(1)
+        else:
+            share = amount / n
+            for a in self.agents:
+                a.apply_payoff(share)
 
     # ------------------------------------------------------------------ ronda completa
     @property
@@ -231,8 +315,12 @@ class Population:
 
     # ------------------------------------------------------------------ registro
     def record(self, played=None, reviewed=None):
-        played = played or {}
+        played, reviewed = played or {}, reviewed or {}
         return {
+            'births': reviewed.get('births', 0),
+            'deaths': reviewed.get('deaths', 0),
+            'culled': reviewed.get('culled', 0),
+            'released_money': reviewed.get('released_money', self.zero),
             'round': self.round,
             'size': len(self.agents),
             'living_money': self.living_money(),
