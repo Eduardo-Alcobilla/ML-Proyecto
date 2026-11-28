@@ -38,3 +38,58 @@ El compañero puede crear `PolicyAgent({(card, history): probability, ...})`, co
 - OpenSpiel docs: https://openspiel.readthedocs.io/en/latest/
 
 Código de este paquete escrito de forma independiente para el proyecto.
+
+## Parte 2: agente evolutivo (`agent.py`)
+
+Un `Agent` tiene dinero, una estrategia tabular y un linaje. Puede decidir, mutar y dividirse en dos hijos. Cumple la interfaz `act(obs, rng)`, así que se usa directamente con `play_hand` y `paired_match`.
+
+```python
+import random
+from agent import Agent, Strategy, StateSpace
+from baselines import HeuristicAgent
+from environment import paired_match
+
+rng = random.Random(0)
+
+# 1) Agente de generación 0, con estrategia aleatoria y una etiqueta de origen
+padre = Agent(Strategy.random(StateSpace('fine'), rng), money=10, label='aleatoria')
+
+# 2) División: dos hijos con estrategia mutada (sigma = tamaño de la mutación) y dinero repartido
+hijo_a, hijo_b = padre.divide(rng, sigma=0.05)
+print(hijo_a.parent_id, hijo_a.generation, hijo_a.lineage, hijo_a.label, hijo_a.money)
+
+# 3) Jugar contra un baseline
+print(paired_match(hijo_a, HeuristicAgent(), n_pairs=1000, seed=1))
+
+# 4) Sembrar con una estrategia conocida y ver cómo cambia al mutar
+semilla = Agent(Strategy.from_baseline(HeuristicAgent()), money=1, label='heuristico')
+print(semilla.strategy.table())
+```
+
+### Piezas
+
+| Clase / función | Qué hace |
+|---|---|
+| `StateSpace` | Define el estado: `(categoría de mano, historial público)`. `'fine'` usa una categoría por carta (12 estados); `'coarse'` agrupa J/Q frente a K (8 estados). |
+| `Strategy` | `probs[estado][acción]`: probabilidad de cada acción **legal**; cada estado suma 1. Inmutable. |
+| `Strategy.uniform()` / `.random(space, rng)` | Estrategias iniciales: uniforme o aleatoria (Dirichlet(1)). |
+| `Strategy.from_baseline(b)` | Convierte `HeuristicAgent`, `CallingStation`, `RandomAgent` o un `PolicyAgent` en una `Strategy` (solo con `'fine'`). |
+| `Strategy.from_nash()` | El equilibrio de `nash_equilibrium()` fusionado en una sola estrategia (política del asiento 0 en `''`/`'pb'`, del asiento 1 en `'p'`/`'b'`). |
+| `Strategy.mutated(sigma, rng, rate, min_prob)` | Devuelve una estrategia nueva: ruido gaussiano, recorte a ≥ 0 y renormalización. |
+| `Strategy.distance(otra)` | Distancia L1 media por estado: mide cuánto se parecen dos estrategias. |
+| `Strategy.table()` | Texto con la probabilidad de la acción agresiva (`bet` o `call`) por carta e historial. |
+| `Agent.act(obs, rng)` | Muestrea una acción según la estrategia, siempre entre las legales. |
+| `Agent.divide(rng, sigma, rate, min_prob, split)` | Crea dos hijos con la estrategia del padre mutada de forma independiente y reparte el dinero sin pérdidas. El padre queda `alive=False` con dinero 0. |
+| `Agent.apply_payoff(delta)` | Suma la ganancia neta de una mano al dinero. |
+
+### Identificar a un agente y su origen
+
+- `id`: número único asignado por orden de creación. **No** indica el tipo de estrategia. Los baselines no son `Agent` y no tienen id.
+- `parent_id`, `generation`, `lineage`: de qué agente viene, cuántas divisiones lleva y la cadena de ancestros.
+- `label`: texto libre que se pone al crear el agente de generación 0 (por ejemplo `'heuristico'`) y que los hijos heredan. Sirve para saber de qué estrategia inicial desciende cada agente.
+
+### Notas
+
+- `agent.py` importa de `baselines.py` (para `from_baseline`/`from_nash`) y de `environment.py`.
+- Sin selección, mutar de forma repetida solo produce deriva aleatoria. `demo.py` lo muestra partiendo del heurístico. Para saber qué estrategias prevalecen hace falta una población con selección, que llega en la siguiente fase.
+- `demo.py` recorre las dos fases y muestra la deriva de una estrategia; `python -m pytest -q` ejecuta los tests de ambas (`test_environment.py` y `test_agent.py`).
