@@ -15,6 +15,8 @@ modo que cambiar, por ejemplo, la mutación no altera el emparejamiento ni las c
 from __future__ import annotations
 
 import contextlib
+import json
+import os
 import random
 
 import agent as agent_module
@@ -362,3 +364,94 @@ class Population:
                                      cfg.regime_window, cfg.regime_growth_tol,
                                      cfg.regime_osc_tol, cfg.regime_min_crossings,
                                      cfg.regime_trend_r2)
+
+    # ------------------------------------------------------------------ checkpoints
+    def to_checkpoint(self):
+        """Estado completo y legible (JSON) para reanudar exactamente donde se dejó."""
+        return {
+            'format': CHECKPOINT_FORMAT,
+            'config': self.config.to_dict(),
+            'round': self.round,
+            'bank': self.bank,
+            'initial_total': self.initial_total,
+            'next_id': self.next_id,
+            'end_reason': self.end_reason,
+            'agents': [{
+                'id': a.id, 'money': a.money, 'parent_id': a.parent_id,
+                'generation': a.generation, 'lineage': list(a.lineage), 'alive': a.alive,
+                'label': a.label, 'birth_round': self.birth_round[a.id],
+                'strategy': strategy_to_json(a.strategy),
+            } for a in self.agents],
+            'rngs': {name: rng_state_to_json(r.getstate()) for name, r in self.rngs.items()},
+            'history': self.history,
+        }
+
+    @classmethod
+    def from_checkpoint(cls, data, n_rounds=None):
+        """Reconstruye una población. `n_rounds` permite alargar una ejecución terminada
+        por llegar al número de rondas (no una extinta o abortada)."""
+        if data.get('format') != CHECKPOINT_FORMAT:
+            raise ValueError(f"formato de checkpoint desconocido: {data.get('format')!r}")
+        config = Config.from_dict(data['config'])
+        if n_rounds is not None:
+            config = config.replace(n_rounds=n_rounds)
+        pop = cls.__new__(cls)
+        pop.config = config
+        pop.space = StateSpace(config.state_space)
+        pop.zero = 0 if config.integer_money else 0.0
+        pop.round = data['round']
+        pop.bank = data['bank']
+        pop.initial_total = data['initial_total']
+        pop.next_id = data['next_id']
+        pop.end_reason = data['end_reason']
+        if pop.end_reason == END_COMPLETED and pop.round < config.n_rounds:
+            pop.end_reason = None  # se alarga la ejecución
+        pop.agents, pop.birth_round = [], {}
+        for d in data['agents']:
+            a = Agent(strategy_from_json(pop.space, d['strategy']), money=d['money'],
+                      id=d['id'], parent_id=d['parent_id'], generation=d['generation'],
+                      lineage=tuple(d['lineage']), alive=d['alive'], label=d['label'])
+            pop.agents.append(a)
+            pop.birth_round[a.id] = d['birth_round']
+        pop.rngs = {}
+        for name in STREAMS:
+            r = random.Random()
+            r.setstate(rng_state_from_json(data['rngs'][name]))
+            pop.rngs[name] = r
+        pop.history = [dict(row) for row in data['history']]
+        if config.check_conservation:
+            pop.check_conservation()
+        return pop
+
+    def save_checkpoint(self, path):
+        tmp = f'{path}.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(self.to_checkpoint(), fh, ensure_ascii=False, separators=(',', ':'))
+        os.replace(tmp, path)  # escritura atómica: nunca queda un checkpoint a medias
+
+    @classmethod
+    def load_checkpoint(cls, path, n_rounds=None):
+        with open(path, encoding='utf-8') as fh:
+            return cls.from_checkpoint(json.load(fh), n_rounds=n_rounds)
+
+
+CHECKPOINT_FORMAT = 'evopoker-checkpoint-1'
+
+
+def strategy_to_json(strategy):
+    """{'carta|historial': {acción: prob}}; los floats de JSON se recuperan exactos."""
+    return {f'{b}|{h}': dict(d) for (b, h), d in strategy.probs.items()}
+
+
+def strategy_from_json(space, data):
+    return Strategy(space, {tuple(k.split('|', 1)): v for k, v in data.items()})
+
+
+def rng_state_to_json(state):
+    version, internal, gauss_next = state
+    return [version, list(internal), gauss_next]
+
+
+def rng_state_from_json(data):
+    version, internal, gauss_next = data
+    return (version, tuple(internal), gauss_next)
