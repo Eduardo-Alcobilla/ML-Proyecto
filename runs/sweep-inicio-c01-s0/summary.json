@@ -1,0 +1,73 @@
+{
+  "best_mean_exploit": 0.07829826411519049,
+  "config_diff": {
+    "checkpoint_every": 250,
+    "eval_every": 50,
+    "eval_pairs": 500,
+    "initial_strategy": "heuristico",
+    "n_rounds": 1000,
+    "name": "c01"
+  },
+  "config_digest": "1463a5af",
+  "conserved": true,
+  "created_at": "2026-11-28T17:04:01",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.23828079126631374,
+    "labels": "{\"heuristico\":20}",
+    "living_money": 400,
+    "max_generation": 155,
+    "mean_age": 5.85,
+    "mean_exploit": 0.11587098206074205,
+    "mean_generation": 145.3,
+    "mean_money": 20.0,
+    "mean_nash_dist": 0.48216427503943043,
+    "mean_vs_calling": 0.205,
+    "mean_vs_heuristic": -0.066,
+    "mean_vs_nash": 0.022,
+    "mean_vs_random": 0.224,
+    "richest_exploit": 0.1390716432779181,
+    "richest_nash_dist": 0.5513323933398587,
+    "richest_vs_calling": 0.242,
+    "richest_vs_heuristic": 0.012,
+    "richest_vs_nash": -0.035,
+    "richest_vs_random": 0.216,
+    "size": 20
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.0,
+    "living_money": 400,
+    "mean_exploit": 0.16666666666666666,
+    "mean_nash_dist": 0.2777777777777778,
+    "size": 20
+  },
+  "name": "c01",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 166,
+    "r2": 0.0007127748749597984,
+    "rel_change": -0.0070347257891257816,
+    "resid_cv": 0.07618901927812169,
+    "window": 501
+  },
+  "resumed_from": null,
+  "rounds": 1000,
+  "run_dir": "runs/sweep-inicio-c01-s0",
+  "run_id": "sweep-inicio-c01-s0",
+  "seed": 0,
+  "size_mean": 18.178821178821178,
+  "size_min": 14,
+  "size_peak": 22,
+  "survived": true,
+  "total_births": 2540,
+  "total_culled": 0,
+  "total_deaths": 1270,
+  "total_hands": 164673,
+  "wall_time_s": 3.545
+}

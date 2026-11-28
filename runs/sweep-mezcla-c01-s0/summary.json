@@ -1,0 +1,79 @@
+{
+  "best_mean_exploit": 0.07883276977846103,
+  "config_diff": {
+    "checkpoint_every": 250,
+    "eval_every": 50,
+    "eval_pairs": 500,
+    "initial_mix": {
+      "aleatoria": 0.3333333333333333,
+      "heuristico": 0.3333333333333333,
+      "nash": 0.3333333333333333
+    },
+    "initial_strategy": "mezcla",
+    "n_agents": 24,
+    "n_rounds": 1000,
+    "name": "c01"
+  },
+  "config_digest": "a3f55db6",
+  "conserved": true,
+  "created_at": "2026-11-28T17:05:16",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.20453847664357466,
+    "labels": "{\"heuristico\":21}",
+    "living_money": 480,
+    "max_generation": 140,
+    "mean_age": 6.0476190476190474,
+    "mean_exploit": 0.11074638647984061,
+    "mean_generation": 137.85714285714286,
+    "mean_money": 22.857142857142858,
+    "mean_nash_dist": 0.27771740039985254,
+    "mean_vs_calling": 0.209,
+    "mean_vs_heuristic": -0.015,
+    "mean_vs_nash": -0.015,
+    "mean_vs_random": 0.163,
+    "richest_exploit": 0.10505617968683721,
+    "richest_nash_dist": 0.2844288575732615,
+    "richest_vs_calling": 0.217,
+    "richest_vs_heuristic": -0.016,
+    "richest_vs_nash": 0.01,
+    "richest_vs_random": 0.227,
+    "size": 21
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.5607596203474933,
+    "living_money": 480,
+    "mean_exploit": 0.09809960996695255,
+    "mean_nash_dist": 0.3250090439050402,
+    "size": 24
+  },
+  "name": "c01",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 153,
+    "r2": 0.02470749543539541,
+    "rel_change": -0.03644291587083845,
+    "resid_cv": 0.06622812094419803,
+    "window": 501
+  },
+  "resumed_from": null,
+  "rounds": 1000,
+  "run_dir": "runs/sweep-mezcla-c01-s0",
+  "run_id": "sweep-mezcla-c01-s0",
+  "seed": 0,
+  "size_mean": 21.833166833166832,
+  "size_min": 18,
+  "size_peak": 26,
+  "survived": true,
+  "total_births": 2914,
+  "total_culled": 0,
+  "total_deaths": 1460,
+  "total_hands": 199581,
+  "wall_time_s": 4.077
+}

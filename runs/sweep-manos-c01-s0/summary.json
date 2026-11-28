@@ -1,0 +1,73 @@
+{
+  "best_mean_exploit": 0.13123047014302403,
+  "config_diff": {
+    "checkpoint_every": 250,
+    "eval_every": 50,
+    "eval_pairs": 500,
+    "hands_per_review": 50,
+    "n_rounds": 1000,
+    "name": "c01"
+  },
+  "config_digest": "29a59f09",
+  "conserved": true,
+  "created_at": "2026-11-28T17:04:11",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.1868215720189134,
+    "labels": "{\"aleatoria\":16}",
+    "living_money": 400,
+    "max_generation": 295,
+    "mean_age": 1.875,
+    "mean_exploit": 0.13123047014302403,
+    "mean_generation": 294.0625,
+    "mean_money": 25.0,
+    "mean_nash_dist": 0.6327305121182764,
+    "mean_vs_calling": 0.112,
+    "mean_vs_heuristic": -0.115,
+    "mean_vs_nash": 0.045,
+    "mean_vs_random": 0.248,
+    "richest_exploit": 0.1340626505447079,
+    "richest_nash_dist": 0.6418628473896245,
+    "richest_vs_calling": 0.145,
+    "richest_vs_heuristic": -0.066,
+    "richest_vs_nash": 0.034,
+    "richest_vs_random": 0.258,
+    "size": 16
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.6824420898405626,
+    "living_money": 400,
+    "mean_exploit": 0.46404267367519847,
+    "mean_nash_dist": 0.8157361109707454,
+    "size": 20
+  },
+  "name": "c01",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 196,
+    "r2": 0.017315965598056593,
+    "rel_change": -0.031834614910038535,
+    "resid_cv": 0.06936804054435614,
+    "window": 501
+  },
+  "resumed_from": null,
+  "rounds": 1000,
+  "run_dir": "runs/sweep-manos-c01-s0",
+  "run_id": "sweep-manos-c01-s0",
+  "seed": 0,
+  "size_mean": 17.186813186813186,
+  "size_min": 14,
+  "size_peak": 21,
+  "survived": true,
+  "total_births": 4972,
+  "total_culled": 0,
+  "total_deaths": 2490,
+  "total_hands": 357651,
+  "wall_time_s": 5.429
+}

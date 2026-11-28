@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Ejecuciones: solo se versionan el índice y los resúmenes
+runs/**
+!runs/
+!runs/*/
+!runs/experiments_log.jsonl
+!runs/EXPERIMENTS.md
+!runs/*/summary.json
+!runs/*/report.md
+!runs/*/report.csv
+!runs/*/report.png
+!runs/*/sweep.json

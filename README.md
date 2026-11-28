@@ -6,8 +6,10 @@ Implementación propia, sin dependencias para el motor. Dos jugadores, tres cart
 
 ```bash
 python -m pip install -r requirements.txt
-python demo.py
+python demo.py                 # Partes 1 y 2
+python demo_population.py      # Parte 3: una población evolucionando
 python -m pytest -q
+# opcional, solo para gráficas: python -m pip install -r requirements-optional.txt
 ```
 
 ## API
@@ -91,5 +93,58 @@ print(semilla.strategy.table())
 ### Notas
 
 - `agent.py` importa de `baselines.py` (para `from_baseline`/`from_nash`) y de `environment.py`.
-- Sin selección, mutar de forma repetida solo produce deriva aleatoria. `demo.py` lo muestra partiendo del heurístico. Para saber qué estrategias prevalecen hace falta una población con selección, que llega en la siguiente fase.
+- Sin selección, mutar de forma repetida solo produce deriva aleatoria. `demo.py` lo muestra partiendo del heurístico. La población con selección es la Parte 3.
 - `demo.py` recorre las dos fases y muestra la deriva de una estrategia; `python -m pytest -q` ejecuta los tests de ambas (`test_environment.py` y `test_agent.py`).
+
+## Parte 3: población, experimentos y reproducibilidad
+
+```bash
+python demo_population.py                                        # 400 rondas, ~1 s
+python run_experiments.py run --config configs/quick.json        # < 1 s, deja runs/<id>/
+python run_experiments.py run --config configs/base.json --set sigma=0.1 divide_threshold=60
+python run_experiments.py resume runs/<id>/checkpoints/round_00050.json [--n-rounds 400]
+python run_experiments.py sweep --base configs/sweep_base.json --grid configs/sweep_grid.json \
+                                --seeds 0 1 2 3 4 --jobs 4       # 45 ejecuciones, ~40 s con 4 procesos
+python run_experiments.py sweep --base configs/quick.json --param hands_per_review=10,50 sigma=0.02,0.1
+python run_experiments.py report runs/<sweep_id>                 # regenera el informe
+```
+
+```python
+from config import Config
+from population import Population
+
+cfg = Config(seed=3, n_agents=20, initial_strategy='mezcla',
+             initial_mix={'aleatoria': 0.5, 'nash': 0.5})
+pop = Population(cfg)
+pop.step()                          # una ronda: play_round() + review()
+pop.run()                           # hasta n_rounds o hasta que termine
+print(pop.end_reason, pop.regime()[0], pop.history[-1]['size'])
+pop.save_checkpoint('ck.json')
+otra = Population.load_checkpoint('ck.json', n_rounds=400).run()
+```
+
+### Módulos
+
+| Módulo | Qué contiene |
+|---|---|
+| `config.py` | `Config`: dataclass inmutable con todos los hiperparámetros, validación, `replace()`, `save`/`load` en JSON, `diff()` y `digest()`. |
+| `population.py` | `Population`: rondas con fase de juego (`play_round`) y de revisión (`review`), reglas de selección, conservación del dinero y checkpoints. |
+| `metrics.py` | Estrategia media, diversidad, explotabilidad exacta, evaluación contra baselines y detección de régimen. |
+| `runner.py` | Carpeta `runs/<id>/` por ejecución e índices `runs/experiments_log.jsonl` y `runs/EXPERIMENTS.md`. |
+| `run_experiments.py` | CLI: `run`, `resume`, `sweep` (serie o paralelo) y `report`. |
+| `analysis.py` | Gráficas opcionales (matplotlib). Nada más lo importa. |
+
+El motor sigue sin dependencias: matplotlib solo se usa en `analysis.py`, y si no está instalado los informes salen solo en texto.
+
+### Reglas
+
+- **Ronda:** emparejamiento al azar (si son impares, descansa uno al azar y queda registrado). Cada pareja juega `hands_per_review` manos emparejadas. El dinero se actualiza mano a mano, y la partida se corta si alguien no puede cubrir la pérdida máxima de una mano (2 fichas).
+- **Muerte:** `money <= death_threshold` o `money < 2` (insolvente).
+- **División:** `money >= divide_threshold`. El padre sale de la población y entran sus dos hijos, que no se revisan hasta la ronda siguiente.
+- **Dinero de los muertos:** `dead_money_policy='redistribute'` (por defecto: a partes iguales entre los vivos, exacto con enteros) o `'bank'`.
+- **Tamaño:** `population_policy='free'` aborta de forma controlada al superar `max_population`. `'capped'` elimina el exceso (`cap_policy='poorest'` o `'random'`), y su dinero sigue la política anterior.
+- **Invariante:** dinero de los vivos + banco = constante. Se comprueba en cada ronda (`check_conservation`).
+- **Fin limpio:** `completed`, `extinct`, `single_survivor` (sin pareja no se puede jugar) o `explosion`.
+
+Los detalles, las alternativas descartadas y la primera comparativa están en [`MEMORIA_PARTE3.md`](MEMORIA_PARTE3.md).
+
