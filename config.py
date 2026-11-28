@@ -82,6 +82,7 @@ class Config:
     regime_growth_tol: float = 0.2  # cambio relativo de tamaño que cuenta como tendencia
     regime_osc_tol: float = 0.1  # coef. de variación de los residuos para oscilación
     regime_min_crossings: int = 4  # cruces de la tendencia exigidos para oscilación
+    regime_trend_r2: float = 0.5  # R² mínimo de la recta para hablar de tendencia
 
     # ------------------------------------------------------------------ validación
     def __post_init__(self):
@@ -155,6 +156,8 @@ class Config:
              'conservation_tol debe ser >= 0')
         need(_is_number(self.regime_window) and 0 < self.regime_window <= 1,
              'regime_window debe estar en (0, 1]')
+        need(_is_number(self.regime_trend_r2) and 0 <= self.regime_trend_r2 <= 1,
+             'regime_trend_r2 debe estar en [0, 1]')
         for f in ('regime_growth_tol', 'regime_osc_tol'):
             need(_is_number(getattr(self, f)) and getattr(self, f) > 0, f'{f} debe ser > 0')
 

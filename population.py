@@ -18,6 +18,7 @@ import contextlib
 import random
 
 import agent as agent_module
+import metrics
 from agent import Agent, StateSpace, Strategy
 from baselines import CallingStation, HeuristicAgent
 from config import MAX_LOSS_PER_HAND, Config
@@ -314,20 +315,50 @@ class Population:
         return self
 
     # ------------------------------------------------------------------ registro
+    def is_eval_round(self):
+        """Se evalúa en la ronda 0, cada eval_every rondas y al terminar."""
+        every = self.config.eval_every
+        return self.round == 0 or self.finished or (every and self.round % every == 0)
+
     def record(self, played=None, reviewed=None):
+        """Fila de métricas de la ronda actual (columnas: metrics.ROW_FIELDS)."""
         played, reviewed = played or {}, reviewed or {}
-        return {
+        cfg, agents = self.config, self.agents
+        n = len(agents)
+        ages = [self.round - self.birth_round[a.id] for a in agents]
+        gens = [a.generation for a in agents]
+        row = {
+            'round': self.round,
+            'size': n,
             'births': reviewed.get('births', 0),
             'deaths': reviewed.get('deaths', 0),
             'culled': reviewed.get('culled', 0),
             'released_money': reviewed.get('released_money', self.zero),
-            'round': self.round,
-            'size': len(self.agents),
             'living_money': self.living_money(),
             'bank': self.bank,
             'total_money': self.total_money(),
+            'mean_money': self.living_money() / n if n else None,
+            'max_money': max((a.money for a in agents), default=None),
+            'mean_age': sum(ages) / n if n else None,
+            'mean_generation': sum(gens) / n if n else None,
+            'max_generation': max(gens, default=None),
+            'diversity': metrics.diversity([a.strategy for a in agents],
+                                           cfg.diversity_max_pairs, self.rngs['metrics']),
+            'labels': metrics.label_counts(agents),
             'resting_id': played.get('resting_id'),
             'hands': played.get('hands', 0),
             'stopped_matches': played.get('stopped_matches', 0),
             'end_reason': self.end_reason or '',
         }
+        if self.is_eval_round():
+            row.update(metrics.evaluate_agents(agents, cfg.seed, self.round, cfg.eval_pairs))
+        else:
+            row.update({f: None for f in metrics.EVAL_FIELDS})
+        return row
+
+    def regime(self):
+        cfg = self.config
+        return metrics.detect_regime([r['size'] for r in self.history], self.end_reason,
+                                     cfg.regime_window, cfg.regime_growth_tol,
+                                     cfg.regime_osc_tol, cfg.regime_min_crossings,
+                                     cfg.regime_trend_r2)
