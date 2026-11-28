@@ -1,0 +1,72 @@
+{
+  "best_mean_exploit": 0.28396591445344993,
+  "config_diff": {
+    "checkpoint_every": 20,
+    "eval_every": 20,
+    "n_agents": 16,
+    "n_rounds": 60,
+    "name": "rapida"
+  },
+  "config_digest": "aa6da433",
+  "conserved": true,
+  "created_at": "2026-11-28T17:02:43",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.1959249330652133,
+    "labels": "{\"aleatoria\":16}",
+    "living_money": 320,
+    "max_generation": 15,
+    "mean_age": 2.8125,
+    "mean_exploit": 0.30423439181832534,
+    "mean_generation": 13.3125,
+    "mean_money": 20.0,
+    "mean_nash_dist": 0.989407320399014,
+    "mean_vs_calling": -0.076,
+    "mean_vs_heuristic": -0.308,
+    "mean_vs_nash": -0.246,
+    "mean_vs_random": 0.232,
+    "richest_exploit": 0.3257654341136576,
+    "richest_nash_dist": 1.0071893581926796,
+    "richest_vs_calling": -0.066,
+    "richest_vs_heuristic": -0.362,
+    "richest_vs_nash": -0.162,
+    "richest_vs_random": 0.186,
+    "size": 16
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.672650627209503,
+    "living_money": 320,
+    "mean_exploit": 0.4334953754650229,
+    "mean_nash_dist": 0.7919223169127001,
+    "size": 16
+  },
+  "name": "rapida",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 13,
+    "r2": 0.17876041666666687,
+    "rel_change": 0.1124141876430206,
+    "resid_cv": 0.0718363277185785,
+    "window": 31
+  },
+  "resumed_from": null,
+  "rounds": 60,
+  "run_dir": "runs/20261128-170243-rapida-aa6da433-s0",
+  "run_id": "20261128-170243-rapida-aa6da433-s0",
+  "seed": 0,
+  "size_mean": 14.40983606557377,
+  "size_min": 12,
+  "size_peak": 16,
+  "survived": true,
+  "total_births": 146,
+  "total_culled": 0,
+  "total_deaths": 73,
+  "total_hands": 7614,
+  "wall_time_s": 0.176
+}

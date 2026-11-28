@@ -121,3 +121,12 @@ def test_eval_frequency_does_not_change_dynamics():
 def test_random_baseline_value_against_heuristic_is_negative():
     res = metrics.evaluate_strategy(Strategy.from_baseline(RandomAgent()), 1, 500)
     assert res['vs_heuristic'] < 0 and res['exploit'] > 0.4
+
+
+def test_nash_selfplay_evaluation_is_unbiased():
+    # Nash contra sí mismo vale 0 por simetría: la evaluación con las semillas de
+    # evaluación no debe tener sesgo (cada evaluación individual sí tiene ruido).
+    nash = metrics.StrategyPlayer(Strategy.from_nash())
+    vals = [paired_match(nash, nash, n_pairs=200, seed=metrics.eval_seed(s, 0))['mean_a']
+            for s in range(100)]
+    assert abs(sum(vals) / len(vals)) < 0.03

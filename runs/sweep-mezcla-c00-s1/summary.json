@@ -1,0 +1,81 @@
+{
+  "best_mean_exploit": 0.03678505531540096,
+  "config_diff": {
+    "checkpoint_every": 250,
+    "eval_every": 50,
+    "eval_pairs": 500,
+    "initial_mix": {
+      "aleatoria": 0.3333333333333333,
+      "heuristico": 0.3333333333333333,
+      "nash": 0.3333333333333333
+    },
+    "initial_strategy": "mezcla",
+    "n_agents": 24,
+    "n_rounds": 1000,
+    "name": "c00",
+    "seed": 1,
+    "sigma": 0.02
+  },
+  "config_digest": "0120874c",
+  "conserved": true,
+  "created_at": "2026-11-28T17:05:16",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.12472633138957442,
+    "labels": "{\"heuristico\":22}",
+    "living_money": 480,
+    "max_generation": 157,
+    "mean_age": 4.636363636363637,
+    "mean_exploit": 0.11166840791541252,
+    "mean_generation": 153.6818181818182,
+    "mean_money": 21.818181818181817,
+    "mean_nash_dist": 0.27700404468150325,
+    "mean_vs_calling": 0.257,
+    "mean_vs_heuristic": -0.09,
+    "mean_vs_nash": -0.085,
+    "mean_vs_random": 0.126,
+    "richest_exploit": 0.09714102935492917,
+    "richest_nash_dist": 0.23848807628056198,
+    "richest_vs_calling": 0.221,
+    "richest_vs_heuristic": -0.13,
+    "richest_vs_nash": -0.032,
+    "richest_vs_random": 0.128,
+    "size": 22
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.5745517596320705,
+    "living_money": 480,
+    "mean_exploit": 0.0979598383034104,
+    "mean_nash_dist": 0.30909825131178703,
+    "size": 24
+  },
+  "name": "c00",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 178,
+    "r2": 0.010350472643904318,
+    "rel_change": -0.022188352781916783,
+    "resid_cv": 0.06275696255734303,
+    "window": 501
+  },
+  "resumed_from": null,
+  "rounds": 1000,
+  "run_dir": "runs/sweep-mezcla-c00-s1",
+  "run_id": "sweep-mezcla-c00-s1",
+  "seed": 1,
+  "size_mean": 21.641358641358643,
+  "size_min": 18,
+  "size_peak": 26,
+  "survived": true,
+  "total_births": 3098,
+  "total_culled": 0,
+  "total_deaths": 1551,
+  "total_hands": 197292,
+  "wall_time_s": 4.072
+}

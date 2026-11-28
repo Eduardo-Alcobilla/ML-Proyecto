@@ -1,0 +1,80 @@
+{
+  "best_mean_exploit": 0.030876906590351288,
+  "config_diff": {
+    "checkpoint_every": 250,
+    "eval_every": 50,
+    "eval_pairs": 500,
+    "initial_mix": {
+      "aleatoria": 0.3333333333333333,
+      "heuristico": 0.3333333333333333,
+      "nash": 0.3333333333333333
+    },
+    "initial_strategy": "mezcla",
+    "n_agents": 24,
+    "n_rounds": 1000,
+    "name": "c01",
+    "seed": 3
+  },
+  "config_digest": "a3f55db6",
+  "conserved": true,
+  "created_at": "2026-11-28T17:05:20",
+  "end_reason": "completed",
+  "final": {
+    "bank": 0,
+    "diversity": 0.21097357138506215,
+    "labels": "{\"nash\":23}",
+    "living_money": 480,
+    "max_generation": 126,
+    "mean_age": 5.043478260869565,
+    "mean_exploit": 0.17193605848638974,
+    "mean_generation": 122.69565217391305,
+    "mean_money": 20.869565217391305,
+    "mean_nash_dist": 0.3591649315842827,
+    "mean_vs_calling": -0.044,
+    "mean_vs_heuristic": -0.212,
+    "mean_vs_nash": 0.056,
+    "mean_vs_random": 0.188,
+    "richest_exploit": 0.17725726848633147,
+    "richest_nash_dist": 0.403738468319055,
+    "richest_vs_calling": -0.061,
+    "richest_vs_heuristic": -0.245,
+    "richest_vs_nash": 0.075,
+    "richest_vs_random": 0.195,
+    "size": 23
+  },
+  "git": {
+    "commit": "00ce43fb4f044a66a6fa4659ac56b9357fecfd1f",
+    "dirty": false
+  },
+  "initial": {
+    "diversity": 0.5769186441005691,
+    "living_money": 480,
+    "mean_exploit": 0.08409839076511039,
+    "mean_nash_dist": 0.3111343018216271,
+    "size": 24
+  },
+  "name": "c01",
+  "python": "3.9.6",
+  "regime": "estabilizacion",
+  "regime_details": {
+    "crossings": 163,
+    "r2": 0.003231736472983582,
+    "rel_change": 0.012376308335329394,
+    "resid_cv": 0.06287043786651807,
+    "window": 501
+  },
+  "resumed_from": null,
+  "rounds": 1000,
+  "run_dir": "runs/sweep-mezcla-c01-s3",
+  "run_id": "sweep-mezcla-c01-s3",
+  "seed": 3,
+  "size_mean": 21.726273726273725,
+  "size_min": 18,
+  "size_peak": 26,
+  "survived": true,
+  "total_births": 2636,
+  "total_culled": 0,
+  "total_deaths": 1319,
+  "total_hands": 199679,
+  "wall_time_s": 3.933
+}
