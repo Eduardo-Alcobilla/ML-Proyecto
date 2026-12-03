@@ -12,6 +12,47 @@ python -m pytest -q
 # opcional, solo para gráficas: python -m pip install -r requirements-optional.txt
 ```
 
+## Demo web
+
+**https://eduardo-alcobilla.github.io/ML-Proyecto/** (rama `demo-web`)
+
+Una web estática (HTML, CSS y JavaScript sin dependencias) con seis pestañas: visión general, entorno,
+agente, población, laboratorio y evaluación. Las pestañas 1 a 3 ejecutan **el código Python real** del
+repositorio en el navegador con [Pyodide](https://pyodide.org/) (v314.0.8, desde jsDelivr) dentro de un
+Web Worker; no hay ninguna copia de la lógica en JavaScript. La pestaña 4 muestra resultados
+precalculados con el mismo código.
+
+| Archivo | Qué hace |
+|---|---|
+| `tools/build_web.py` | Copia `environment`, `baselines`, `agent`, `config`, `population`, `metrics` y `control` a `web/py/` (sin tocarlos) y escribe `web/py/manifest.json` con sus sha256 |
+| `web/py/adapter.py` | Traduce entre JSON y las clases del proyecto; envuelve `Population.step()` para exportar fotogramas sin cambiar su comportamiento |
+| `tools/generar_datos_web.py` | Genera `web/data/*.json` llamando a `evaluar.py`, `errores.py`, `metrics.py` y al adaptador |
+| `tests/test_build_web.py`, `tests/test_web_adapter.py`, `tests/test_web_data.py` | Copias exactas, paridad del adaptador con `Population`/`PoblacionControl` (historial y digest de una configuración fija) y datos de `web/data/` iguales a lo que produce el código |
+| `.github/workflows/pages.yml` | En cada push a `demo-web` (o a mano): tests, `build_web.py` y despliegue de `web/` en Pages |
+
+Probarla en local (desde `file://` no funciona: el Worker y `fetch` necesitan un servidor):
+
+```bash
+python tools/build_web.py
+cd web && python -m http.server 8000     # y abrir http://localhost:8000
+```
+
+Regenerar los datos precalculados (unos 60 s; la parte de evaluación necesita `requirements-optional.txt`):
+
+```bash
+python tools/build_web.py
+python tools/generar_datos_web.py                 # todo
+python tools/generar_datos_web.py entorno paridad # solo algunas partes
+```
+
+Activar la publicación (una sola vez, en GitHub):
+
+1. **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
+2. Como se publica desde una rama que no es la principal: **Settings → Environments → github-pages →
+   Deployment branches and tags** → añadir la regla `demo-web` (por defecto el entorno `github-pages`
+   solo acepta la rama por defecto y el despliegue fallaría).
+3. Lanzar el workflow «Demo web (GitHub Pages)» desde la pestaña Actions o hacer push a `demo-web`.
+
 ## API
 
 ```python
