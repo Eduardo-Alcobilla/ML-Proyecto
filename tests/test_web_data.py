@@ -43,10 +43,29 @@ def test_origen_documentado(gen):
         assert origen['generado_por'] == 'tools/generar_datos_web.py'
 
 
+def _same(a, b, tol=1e-9):
+    """Igualdad exacta salvo en los decimales (tolerancia relativa): las sumas de floats
+    cambian en el último bit entre versiones de Python (3.12+ suma con compensación)."""
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and \
+            abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(_same(a[k], b[k], tol) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(_same(x, y, tol) for x, y in zip(a, b))
+    return a == b
+
+
 @pytest.mark.parametrize('parte', ['proyecto', 'entorno'])
 def test_datos_coinciden_con_el_codigo(gen, parte):
     filename, build = gen.PARTES[parte]
-    assert gen.load(filename) == gen.normalize(build())
+    assert _same(gen.load(filename), gen.normalize(build()))
+
+
+def test_same_detecta_cambios():
+    assert _same({'a': [1.0, 'x']}, {'a': [1.0 + 1e-15, 'x']})
+    assert not _same({'a': [1.0]}, {'a': [1.001]})
+    assert not _same({'a': 'x'}, {'a': 'y'})
 
 
 def test_entorno_rivales_y_matriz(gen):
