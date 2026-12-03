@@ -44,7 +44,24 @@ def paridad():
     write('paridad.json', adapter.parity())
 
 
-PARTES = {'paridad': paridad}
+def proyecto():
+    """Partes, ramas y autores, leídos de la tabla «Reparto del trabajo» del README."""
+    import re
+    text = open(os.path.join(ROOT, 'README.md'), encoding='utf-8').read()
+    section = text.split('## Reparto del trabajo', 1)[1].split('\n## ', 1)[0]
+    partes = []
+    for line in section.splitlines():
+        m = re.match(r'\|\s*(\d+)\.\s*(.+?)\s*\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|', line)
+        if m:
+            partes.append({'numero': int(m.group(1)), 'nombre': m.group(2), 'rama': m.group(3),
+                           'autor': m.group(4)})
+    if len(partes) != 4:
+        raise SystemExit(f'README: se esperaban 4 partes en «Reparto del trabajo», hay {len(partes)}')
+    write('proyecto.json', {'partes': partes,
+                            'repositorio': 'https://github.com/Eduardo-Alcobilla/ML-Proyecto'})
+
+
+PARTES = {'paridad': paridad, 'proyecto': proyecto}
 
 
 def main(argv=None):

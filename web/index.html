@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvoPoker · demo interactiva</title>
+  <meta name="description" content="Una población de agentes que evoluciona jugando al Kuhn poker. Demo que ejecuta el código Python real del proyecto en el navegador.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a6f97'/%3E%3Ctext x='16' y='23' font-size='18' font-family='Georgia,serif' text-anchor='middle' fill='white'%3EK%3C/text%3E%3C/svg%3E">
+  <script>
+    // Tema antes de pintar, para evitar un parpadeo: preferencia guardada o la del sistema.
+    try { const t = localStorage.getItem('evopoker-tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <div>
+          <p class="brand-name">EvoPoker</p>
+          <p class="brand-sub">Evolución de estrategias en Kuhn poker</p>
+        </div>
+      </div>
+      <div class="header-tools">
+        <span id="py-chip" class="chip" role="status" aria-live="polite" title="Estado del intérprete de Python">Python: sin cargar</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambiar a modo oscuro">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="wrap tabs-wrap" aria-label="Secciones">
+      <div class="tabs" role="tablist" aria-label="Partes del proyecto">
+        <button role="tab" id="tab-vision" aria-controls="panel-vision" data-tab="vision">Visión general</button>
+        <button role="tab" id="tab-entorno" aria-controls="panel-entorno" data-tab="entorno"><span class="tab-n">1</span> Entorno</button>
+        <button role="tab" id="tab-agente" aria-controls="panel-agente" data-tab="agente"><span class="tab-n">2</span> Agente</button>
+        <button role="tab" id="tab-poblacion" aria-controls="panel-poblacion" data-tab="poblacion"><span class="tab-n">3</span> Población</button>
+        <button role="tab" id="tab-laboratorio" aria-controls="panel-laboratorio" data-tab="laboratorio"><span class="tab-n">3</span> Laboratorio</button>
+        <button role="tab" id="tab-evaluacion" aria-controls="panel-evaluacion" data-tab="evaluacion"><span class="tab-n">4</span> Evaluación</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido" class="wrap" tabindex="-1">
+    <section role="tabpanel" id="panel-vision" aria-labelledby="tab-vision" data-panel="vision" hidden></section>
+    <section role="tabpanel" id="panel-entorno" aria-labelledby="tab-entorno" data-panel="entorno" hidden></section>
+    <section role="tabpanel" id="panel-agente" aria-labelledby="tab-agente" data-panel="agente" hidden></section>
+    <section role="tabpanel" id="panel-poblacion" aria-labelledby="tab-poblacion" data-panel="poblacion" hidden></section>
+    <section role="tabpanel" id="panel-laboratorio" aria-labelledby="tab-laboratorio" data-panel="laboratorio" hidden></section>
+    <section role="tabpanel" id="panel-evaluacion" aria-labelledby="tab-evaluacion" data-panel="evaluacion" hidden></section>
+    <noscript><p class="card">Esta demo necesita JavaScript: ejecuta el código Python del proyecto en tu navegador.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>EvoPoker: proyecto de aprendizaje automático. Los cálculos de esta página los hace el código Python del repositorio, que se ejecuta en tu navegador con <a href="https://pyodide.org/" rel="noopener">Pyodide</a>; lo pesado se precalcula con el mismo código.</p>
+      <p><a href="https://github.com/Eduardo-Alcobilla/ML-Proyecto" rel="noopener">Código en GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
