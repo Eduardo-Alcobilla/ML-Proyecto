@@ -83,7 +83,8 @@ export function pyGate(container, onReady, what = 'Esta pestaña') {
     text, retry);
   container.prepend(box);
   let done = false;
-  const off = onStatus((s) => {
+  let off = null;
+  off = onStatus((s) => {
     if (s.status === 'loading') {
       const pct = Math.round((100 * (s.step + 0.5)) / (s.total + 0.5));
       bar.style.width = `${pct}%`;
@@ -98,7 +99,8 @@ export function pyGate(container, onReady, what = 'Esta pestaña') {
     } else if (s.status === 'ready' && !done) {
       done = true;
       box.remove();
-      off();
+      // Si Python ya estaba listo, onStatus llama antes de devolver `off`: se quita después.
+      if (off) off(); else queueMicrotask(() => off && off());
       onReady(s.info);
     }
   });

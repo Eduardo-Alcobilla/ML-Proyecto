@@ -206,8 +206,11 @@ caption { text-align: left; font-size: .85rem; color: var(--muted); padding-bott
 .conservation { font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
 .lineage { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: .8rem; }
 .lineage span { background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
+.lineage .badge.current { color: var(--text); border-color: var(--accent); font-weight: 600; }
+.row > .field { min-width: 150px; flex: 1 1 150px; }
 
 /* ---------------------------------------------------------------- utilidades */
+[hidden] { display: none !important; }
 .stack > * + * { margin-top: 12px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .spacer { flex: 1; }
