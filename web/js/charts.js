@@ -10,6 +10,8 @@ const s = (tag, attrs = {}) => {
   return el;
 };
 export const DASHES = ['', '6 4', '2 3', '10 3 2 3', '1 5'];
+// Ancho del viewBox según el contenedor: en móvil el texto no se encoge hasta ser ilegible.
+const widthFor = (el) => Math.max(340, Math.min(760, Math.round(el.clientWidth || 640)));
 
 function niceTicks(lo, hi, n = 5) {
   if (!(hi > lo)) { hi = lo + 1; }
@@ -38,7 +40,7 @@ export function lineChart(container, opts) {
   let geom = null;
 
   function render(o) {
-    const W = 640, H = o.height || 260, m = { l: 48, r: 14, t: 12, b: 36 };
+    const W = widthFor(container), H = Math.round((o.height || 260) * Math.min(1, Math.max(0.75, W / 640))), m = { l: 48, r: 14, t: 12, b: 36 };
     const all = o.series.flatMap((se) => [...(se.points || []), ...(se.band || []).flatMap(([x, lo, hi]) => [[x, lo], [x, hi]])])
       .filter(([, y]) => y !== null && y !== undefined && !Number.isNaN(y));
     const xs = all.map((p) => p[0]);
@@ -117,7 +119,7 @@ export function lineChart(container, opts) {
  */
 export function barChart(container, { items, title, digits = 3, unit = '', min, max, refs = [] }) {
   container.classList.add('chart');
-  const W = 640, rowH = 34, m = { l: 150, r: 70, t: 8, b: 26 };
+  const W = widthFor(container), rowH = 34, m = { l: W < 480 ? 112 : 150, r: 60, t: 8, b: 26 };
   const H = m.t + m.b + rowH * items.length;
   const vals = items.flatMap((it) => [it.value, it.lo ?? it.value, it.hi ?? it.value]).concat(refs.map((r) => r.x), [0]);
   let x0 = min ?? Math.min(...vals), x1 = max ?? Math.max(...vals);

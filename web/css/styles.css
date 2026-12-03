@@ -200,7 +200,7 @@ caption { text-align: left; font-size: .85rem; color: var(--muted); padding-bott
 
 /* ---------------------------------------------------------------- población */
 .arena-wrap { position: relative; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border); }
-.arena-wrap canvas { display: block; width: 100%; height: auto; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+.arena-wrap canvas { display: block; width: 100%; max-width: calc(62vh * 800 / 460); margin: 0 auto; height: auto; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
 .player { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-top: 10px; }
 .player input[type="range"] { width: 100%; }
 .conservation { font-size: .9rem; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
