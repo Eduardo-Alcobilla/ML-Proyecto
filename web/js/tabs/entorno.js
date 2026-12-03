@@ -150,7 +150,7 @@ export async function init(panel) {
     try {
       const rivals = await call('rivals');
       const maxDiff = Math.max(...rivals.map((r, i) => Math.abs(r.exploitability - data.rivales[i].exploitability)));
-      renderRivals(rivals, maxDiff === 0 ? ' exactamente' : ` (diferencia máxima ${maxDiff.toExponential(1)})`);
+      renderRivals(rivals, maxDiff === 0 ? ' exactamente' : ` (diferencia máxima ${maxDiff.toExponential(1).replace('.', ',')})`);
     } catch (e) { rivalsNote.replaceChildren(errorBox(e)); }
   }, 'La mano contra Nash y el duelo en vivo');
 }
