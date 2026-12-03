@@ -41,7 +41,7 @@ def write(name, payload):
 
 def paridad():
     import adapter
-    write('paridad.json', adapter.parity())
+    return adapter.parity()
 
 
 def proyecto():
@@ -57,11 +57,38 @@ def proyecto():
                            'autor': m.group(4)})
     if len(partes) != 4:
         raise SystemExit(f'README: se esperaban 4 partes en «Reparto del trabajo», hay {len(partes)}')
-    write('proyecto.json', {'partes': partes,
-                            'repositorio': 'https://github.com/Eduardo-Alcobilla/ML-Proyecto'})
+    return {'partes': partes, 'repositorio': 'https://github.com/Eduardo-Alcobilla/ML-Proyecto'}
 
 
-PARTES = {'paridad': paridad, 'proyecto': proyecto}
+ENTORNO_PARES, ENTORNO_SEMILLA = 5000, 42
+
+
+def entorno():
+    """Rivales de referencia (12 probabilidades y explotabilidad exacta) y matriz de duelos
+    con paired_match (5000 parejas de manos, semilla 42)."""
+    import adapter
+    keys = list(adapter.RIVALS)
+    matriz = [[adapter.duel(a, b, ENTORNO_PARES, ENTORNO_SEMILLA)['mean_a'] for b in keys] for a in keys]
+    return {'rivales': adapter.rivals(), 'claves': keys,
+            'duelos': {'n_pairs': ENTORNO_PARES, 'seed': ENTORNO_SEMILLA, 'matriz_mean_a': matriz}}
+
+
+# parte -> (archivo, función que devuelve el contenido sin el bloque «origen»)
+PARTES = {'paridad': ('paridad.json', paridad), 'proyecto': ('proyecto.json', proyecto),
+          'entorno': ('entorno.json', entorno)}
+
+
+def load(name):
+    """Lee web/data/<name> sin el bloque «origen» (para comparar con lo que produce el código)."""
+    with open(os.path.join(DATA, name), encoding='utf-8') as fh:
+        data = json.load(fh)
+    data.pop('origen', None)
+    return data
+
+
+def normalize(payload):
+    """El contenido tal y como queda al escribirlo y leerlo en JSON."""
+    return json.loads(json.dumps(payload, allow_nan=False))
 
 
 def main(argv=None):
@@ -70,7 +97,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     for name in a.partes or PARTES:
         print(f'{name}...')
-        PARTES[name]()
+        filename, build = PARTES[name]
+        write(filename, build())
     return 0
 
 
