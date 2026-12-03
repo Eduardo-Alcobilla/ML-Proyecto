@@ -15,3 +15,7 @@ runs/**
 !runs/*/report.png
 !runs/*/sweep.json
 checkpoints/
+
+# Demo web: las copias de los módulos se generan con tools/build_web.py
+web/py/*
+!web/py/adapter.py
