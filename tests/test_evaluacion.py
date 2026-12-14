@@ -112,3 +112,41 @@ def test_control_cambia_quien_sobrevive_pero_no_el_dinero_total():
     pob, ctrl = Population(cfg), PoblacionControl(cfg)
     pob.step(); ctrl.step()
     assert pob.total_money() == ctrl.total_money()
+
+
+# --------------------------------------------------------------- métricas adicionales exactas
+import metricas_extra as mx
+
+
+def test_ganancia_por_carta_promedia_la_ganancia_exacta():
+    ag = Agent(Strategy.random(rng=random.Random(3)))
+    rival = HeuristicAgent()
+    por_carta = mx.ganancia_por_carta(ag, rival)
+    assert np.mean(list(por_carta.values())) == pytest.approx(an.ganancia_exacta(ag, rival))
+
+
+def test_ganancia_por_carta_nash_contra_nash_es_cero_en_media():
+    n = an.nash_agente()
+    por_carta = mx.ganancia_por_carta(n, n)
+    assert np.mean(list(por_carta.values())) == pytest.approx(0, abs=1e-9)
+    assert por_carta["K"] > 0 > por_carta["J"]
+
+
+def test_manos_ganadas_suman_uno_y_coinciden_con_simulacion():
+    a = Agent(Strategy.random(rng=random.Random(5)))
+    b = an.como_agente(CallingStation())
+    assert mx.porcentaje_manos_ganadas(a, b) + mx.porcentaje_manos_ganadas(b, a) == pytest.approx(1)
+    from environment import CARDS, play_hand
+    rng, ganadas, total = random.Random(11), 0, 0
+    for _ in range(20000):
+        c = tuple(rng.sample(CARDS, 2))
+        (ga, _), _ = play_hand((a, b), c, rng)
+        (_, ga2), _ = play_hand((b, a), c[::-1], rng)
+        ganadas += (ga > 0) + (ga2 > 0)
+        total += 2
+    assert ganadas / total == pytest.approx(mx.porcentaje_manos_ganadas(a, b), abs=0.02)
+
+
+def test_tasa_de_farol_de_referencias():
+    assert mx.tasa_farol(an.nash_agente()) == pytest.approx((1 / 3, 1 / 3))
+    assert mx.tasa_farol(CallingStation()) == pytest.approx((0.0, 0.0))

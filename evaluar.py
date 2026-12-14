@@ -19,6 +19,7 @@ import numpy as np
 import cualitativo
 import errores
 import evaluacion as ev
+import metricas_extra as mx
 import puente_kuhn as an
 from config import Config
 from control import PoblacionControl
@@ -81,6 +82,29 @@ def evaluacion_final(pob, ruta_csv):
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader()
         w.writerows(filas)
+
+
+def metricas_extra_final(pob, ruta_csv, ruta_farol):
+    """Métricas exactas adicionales de la población final (todos los agentes vivos):
+    ganancia por carta, porcentaje de manos ganadas y tasa de farol (ver metricas_extra.py)."""
+    rivales = an.baselines()
+    filas, farol = mx.resumen_poblacion(pob.agents, rivales)
+    nash = mx.tasa_farol(rivales["Nash"])
+    print("\nMétricas adicionales (exactas, población final):")
+    for f in filas:
+        print(f"  vs {f['rival']:15s} ganancia con J {f['gana_J']:+.2f}  Q {f['gana_Q']:+.2f}  K {f['gana_K']:+.2f}"
+              f"   manos ganadas {100 * f['manos_ganadas']:.1f}%")
+    print(f"  Farol con J: abriendo {farol['abre_con_J']:.2f} (Nash 0-0.33), "
+          f"tras pasar el rival {farol['tras_pasar_con_J']:.2f} (Nash {nash[1]:.2f})")
+    with open(ruta_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(filas[0]))
+        w.writeheader()
+        w.writerows(filas)
+    with open(ruta_farol, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["abre_con_J", "tras_pasar_con_J", "abre_con_J_desv",
+                                          "tras_pasar_con_J_desv", "nash_tras_pasar_con_J"])
+        w.writeheader()
+        w.writerow({**farol, "nash_tras_pasar_con_J": nash[1]})
 
 
 def serie_explotabilidad(cfg, clase, cada=20):
@@ -172,6 +196,7 @@ def main():
           f"(inicial {pob.initial_total})")
 
     evaluacion_final(pob, f("evaluacion_final.csv"))
+    metricas_extra_final(pob, f("metricas_extra.csv"), f("farol.csv"))
 
     print("\nEjemplos cualitativos...")
     cualitativo.informe_markdown(pob, f("ejemplos_cualitativos.md"))

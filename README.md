@@ -165,7 +165,8 @@ python evaluar.py --rondas 100 --semillas 2 --salida resultados_rapido
 | `control.py` | `PoblacionControl`: igual que `Population` pero con el dinero barajado (sin selección) |
 | `cualitativo.py` | Manos de ejemplo, faroles, trayectoria de la estrategia |
 | `errores.py` | Análisis de errores: estados alejados de Nash, asiento, ciclos, varianza |
-| `evaluar.py` | Punto de entrada; genera `resultados/` |
+| `metricas_extra.py` | Métricas exactas adicionales (sin simulación): ganancia por carta, porcentaje de manos ganadas y tasa de farol |
+| `evaluar.py` | Punto de entrada; genera `resultados/` (incluye `metricas_extra.csv` y `farol.csv`) |
 | `memoria/ESQUEMA.md`, `poster/GUIA_POSTER.md` | Estructura de la memoria y guía del póster (sin texto redactado) |
 
 Decisiones: la métrica principal es la **explotabilidad exacta** (la de `metrics.exploitability`),
@@ -175,6 +176,12 @@ cada agente. El control sin selección demuestra que la mejora viene de la selec
 
 Resultado con la config por defecto (5 semillas): explotabilidad 0,50 → 0,22 ± 0,06 con selección
 y 0,50 → 0,52 ± 0,07 en el control.
+
+Métricas adicionales (población final, exactas): la ganancia se desglosa por carta (con J siempre
+se pierde, con K siempre se gana; la diferencia entre rivales está en la Q) y se mide también el
+porcentaje de manos ganadas (casi 50 % frente a rivales que no foldean, porque en Kuhn quien
+sigue hasta el final gana con la carta más alta). La tasa de farol con J es 0,07 abriendo y 0,57
+tras pasar el rival (Nash: 1/3 en ambos casos).
 
 ## Reparto del trabajo
 
