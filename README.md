@@ -179,8 +179,8 @@ y 0,50 → 0,52 ± 0,07 en el control.
 
 Métricas adicionales (población final, exactas): la ganancia se desglosa por carta (con J siempre
 se pierde, con K siempre se gana; la diferencia entre rivales está en la Q) y se mide también el
-porcentaje de manos ganadas (casi 50 % frente a rivales que no foldean, porque en Kuhn quien
-sigue hasta el final gana con la carta más alta). La tasa de farol con J es 0,07 abriendo y 0,57
+porcentaje de manos ganadas (50-56 %: aporta poca información frente a la ganancia en fichas,
+porque no pondera cuánto se gana o se pierde). La tasa de farol con J es 0,07 abriendo y 0,57
 tras pasar el rival (Nash: 1/3 en ambos casos).
 
 ## Reparto del trabajo
